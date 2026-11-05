@@ -53,6 +53,43 @@
             cursor: default;
         }
 
+        /* 하단 플로팅 버튼. 크기는 이미지 속 버튼과 같은 비율 (원본 750px 기준 650x100, 글자 30px) */
+        .container {
+            padding-bottom: calc(min(13.333vw, 100px) + 32px + env(safe-area-inset-bottom));
+        }
+
+        .floating {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 0 0 calc(16px + env(safe-area-inset-bottom));
+            pointer-events: none;
+        }
+
+        .floating-button {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: min(86.667vw, 650px);
+            height: min(13.333vw, 100px);
+            margin: 0 auto;
+            border-radius: min(2.667vw, 20px);
+            background: #000;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+            font-size: min(4.267vw, 32px);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+        }
+
+        .floating-button:active {
+            background: #333;
+        }
+
         /* 로컬 확인용: 주소 끝에 #hotspot 을 붙이면 누르는 영역이 보인다 */
         .show-hotspot .hotspot {
             outline: 3px dashed #ff2d55;
@@ -71,25 +108,11 @@
     </div>
 
     <div class="section">
-        <img src="images/02-1.png" alt="첫 달 결제 금액 22,500원, 이 가격에 전부 들어 있어요" />
+        <img src="images/02.gif" alt="지금 시작하면 첫 달은 반값이에요, 첫 달 결제 금액 22,500원, 이 가격에 전부 들어 있어요" />
     </div>
 
     <div class="section">
-        <img src="images/02-2.gif" alt="" />
-        <!-- 50% 쿠폰 다운받기: x 50~700, y 705~804 / 750x1068 -->
-        <button class="hotspot" id="couponButton" aria-label="50% 쿠폰 다운받기"
-                style="left: 6.667%; width: 86.667%; top: 66.011%; height: 9.363%;"></button>
-    </div>
-
-    <div class="section">
-        <img src="images/03-1.png" alt="같은 팩은 하나도 없어요, 원하는 영양제만 쏙쏙 골라 담아보세요" />
-    </div>
-
-    <div class="section">
-        <img src="images/03-2.gif" alt="" />
-        <!-- 영양제 골라 담기: x 50~700, y 693~792 / 750x923 -->
-        <a class="hotspot" href="estherpack://store" aria-label="영양제 골라 담기"
-           style="left: 6.667%; width: 86.667%; top: 75.081%; height: 10.834%;"></a>
+        <img src="images/03.gif" alt="같은 팩은 하나도 없어요, 원하는 영양제만 쏙쏙 골라 담아보세요" />
     </div>
 
     <div class="section">
@@ -181,59 +204,13 @@
     </div>
 </div>
 
+<!-- 영양제 골라 담기: 03 이미지에서 빠진 버튼을 화면 하단에 항상 띄운다 -->
+<div class="floating">
+    <a class="floating-button" href="estherpack://store">영양제 골라 담기</a>
+</div>
+
 <script>
     (function () {
-        // 운영 50% 할인쿠폰 등록 코드
-        var COUPON_CODE = 'DOWNLOAD507318';
-
-        var pending = {};
-        var seq = 0;
-        var couponButton = document.getElementById('couponButton');
-
-        function channel() {
-            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.estherpack) {
-                return 'ios';
-            }
-            if (window.estherpack && typeof window.estherpack.postMessage === 'function') {
-                return 'android';
-            }
-            return null;
-        }
-
-        function send(action, payload) {
-            var c = channel();
-            if (!c) {
-                // 구버전 앱 또는 모바일 브라우저 (2-7)
-                alert('최신 버전 앱에서 이용할 수 있어요. 앱을 업데이트해 주세요.');
-                return null;
-            }
-            var requestId = 'req-' + Date.now() + '-' + (++seq);
-            var msg = { action: action, requestId: requestId, payload: payload || {} };
-            pending[requestId] = action;
-            if (c === 'ios') {
-                window.webkit.messageHandlers.estherpack.postMessage(msg);
-            } else {
-                window.estherpack.postMessage(JSON.stringify(msg));
-            }
-            return requestId;
-        }
-
-        // 결과 알럿은 앱이 띄운다. 웹은 버튼 잠금만 푼다
-        window.estherpackCallback = function (result) {
-            var action = pending[result && result.requestId];
-            delete pending[result && result.requestId];
-            if (action === 'downloadCoupon') {
-                couponButton.disabled = false;
-            }
-        };
-
-        couponButton.onclick = function () {
-            // 회신 전까지만 잠시 막는다 (연타 방지)
-            if (send('downloadCoupon', { couponCode: COUPON_CODE })) {
-                this.disabled = true;
-            }
-        };
-
         function toggleHotspot() {
             document.body.classList.toggle('show-hotspot', location.hash === '#hotspot');
         }

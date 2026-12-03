@@ -53,6 +53,43 @@
             cursor: default;
         }
 
+        /* 하단 플로팅 버튼. 크기는 이미지 속 버튼과 같은 비율 (원본 750px 기준 650x100, 글자 30px) */
+        .container {
+            padding-bottom: calc(min(13.333vw, 100px) + 32px + env(safe-area-inset-bottom));
+        }
+
+        .floating {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 0 0 calc(16px + env(safe-area-inset-bottom));
+            pointer-events: none;
+        }
+
+        .floating-button {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: min(86.667vw, 650px);
+            height: min(13.333vw, 100px);
+            margin: 0 auto;
+            border-radius: min(2.667vw, 20px);
+            background: #000;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+            font-size: min(4.267vw, 32px);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+        }
+
+        .floating-button:active {
+            background: #333;
+        }
+
         /* 로컬 확인용: 주소 끝에 #hotspot 을 붙이면 누르는 영역이 보인다 */
         .show-hotspot .hotspot {
             outline: 3px dashed #ff2d55;
@@ -119,6 +156,11 @@
     <div class="section">
         <img src="images/04-13.jpg" alt="" />
     </div>
+</div>
+
+<!-- 영양제 골라 담기: 03 이미지에서 빠진 버튼을 화면 하단에 항상 띄운다 -->
+<div class="floating">
+    <a class="floating-button" href="estherpack://store">영양제 골라 담기</a>
 </div>
 
 <script>

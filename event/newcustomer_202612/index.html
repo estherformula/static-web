@@ -53,17 +53,19 @@
             cursor: default;
         }
 
-        /* 하단 플로팅 버튼. 크기는 이미지 속 버튼과 같은 비율 (원본 750px 기준 650x100, 글자 30px) */
+        /* 하단 플로팅 버튼. Figma 가이드(393pt 화면) 기준 361x56, 모서리 12, 글자 18 SemiBold를 vw로 환산. 750px 컨테이너에서 멈춘다 */
         .container {
-            padding-bottom: calc(min(13.333vw, 100px) + 32px + env(safe-area-inset-bottom));
+            padding-bottom: calc(min(14.249vw, 107px) + 40px + env(safe-area-inset-bottom));
         }
 
+        /* 버튼 뒤 흰 배경 (Figma '이벤트 상세 페이지' Button_bg): 위 24px 여백 포함, 투명 → 16.154% 지점부터 흰색 */
         .floating {
             position: fixed;
             left: 0;
             right: 0;
             bottom: 0;
-            padding: 0 0 calc(16px + env(safe-area-inset-bottom));
+            padding: 24px 0 calc(16px + env(safe-area-inset-bottom));
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, #fff 16.154%);
             pointer-events: none;
         }
 
@@ -72,18 +74,16 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            width: min(86.667vw, 650px);
-            height: min(13.333vw, 100px);
+            width: min(91.858vw, 689px);
+            height: min(14.249vw, 107px);
             margin: 0 auto;
-            border-radius: min(2.667vw, 20px);
+            border-radius: min(3.053vw, 23px);
             background: #000;
             color: #fff;
             font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-            font-size: min(4.267vw, 32px);
+            font-size: min(4.580vw, 34px);
             font-weight: 600;
-            letter-spacing: -0.02em;
             text-decoration: none;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
         }
 
         .floating-button:active {

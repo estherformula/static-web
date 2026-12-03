@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>신규고객 이벤트</title>
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            background-color: #fff;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        /* 이미지 한 장 = 섹션 하나. 폰 한 화면보다 짧게 잘라 둔다. 버튼은 이미지 위에 % 좌표로 겹친다 (원본 750px 기준) */
+        .section {
+            position: relative;
+            line-height: 0;
+        }
+
+        .section img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .hotspot {
+            position: absolute;
+            display: block;
+            border: none;
+            padding: 0;
+            margin: 0;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 12px;
+        }
+
+        .hotspot:active {
+            background: rgba(255, 255, 255, .15);
+        }
+
+        .hotspot:disabled {
+            cursor: default;
+        }
+
+        /* 로컬 확인용: 주소 끝에 #hotspot 을 붙이면 누르는 영역이 보인다 */
+        .show-hotspot .hotspot {
+            outline: 3px dashed #ff2d55;
+            background: rgba(255, 45, 85, .15);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="section">
+        <img src="images/01-1.jpg" alt="신규고객 이벤트, 지금 구독 시작하면 첫 달은 반값, 12월 31일까지" />
+    </div>
+    <div class="section">
+        <img src="images/01-2.jpg" alt="" />
+    </div>
+    <div class="section">
+        <img src="images/02.gif" alt="지금 시작하면 첫 달은 반값이에요, 첫 달 결제 금액 22,500원, 이 가격에 전부 들어 있어요" />
+    </div>
+    <div class="section">
+        <img src="images/03.gif" alt="같은 팩은 하나도 없어요, 원하는 영양제만 쏙쏙 골라 담아보세요" />
+    </div>
+    <div class="section">
+        <img src="images/04-1.jpg" alt="뭘 먹어야 할지 잘 모르겠다면 추천 받아보세요, 질문에 답만 하면 바로 추천" />
+        <!-- 문진하고 추천받기: x 50~700, y 1081~1180 / 750x1290 -->
+        <a class="hotspot" href="estherpack://common/surveyStart" aria-label="문진하고 추천받기"
+           style="left: 6.667%; width: 86.667%; top: 83.798%; height: 7.752%;"></a>
+    </div>
+    <div class="section">
+        <img src="images/04-2.jpg" alt="먹는 약이 있거나 조합이 고민된다면 무료 상담 받아보세요" />
+    </div>
+    <div class="section">
+        <img src="images/04-3.jpg" alt="꼭 필요한 영양제만, 하루 한 팩으로" />
+        <!-- 무료 상담 예약하기: x 50~700, y 156~255 / 750x1129 -->
+        <a class="hotspot" href="estherpack://common/channelTalk?workflowId=780557" aria-label="무료 상담 예약하기"
+           style="left: 6.667%; width: 86.667%; top: 13.818%; height: 8.857%;"></a>
+    </div>
+    <div class="section">
+        <img src="images/04-4.jpg" alt="걱정 말고 일단 시작해보세요, 언제든 그만둘 수 있어요" />
+    </div>
+    <div class="section">
+        <img src="images/04-5.jpg" alt="" />
+    </div>
+    <div class="section">
+        <img src="images/04-6.jpg" alt="다른 고객님들의 후기를 확인하세요" />
+    </div>
+    <div class="section">
+        <img src="images/04-7.jpg" alt="에스더팩은 이렇게 구성되어 있어요" />
+    </div>
+    <div class="section">
+        <img src="images/04-8.jpg" alt="고객님만을 위한 맞춤형 영양제, 에스더팩은 이렇게 만들어집니다" />
+    </div>
+    <div class="section">
+        <img src="images/04-9.jpg" alt="" />
+    </div>
+    <div class="section">
+        <img src="images/04-10.jpg" alt="자주 묻는 질문" />
+    </div>
+    <div class="section">
+        <img src="images/04-11.jpg" alt="에스더포뮬러의 품질 그대로, 세상에 단 하나뿐인 당신을 위해 만듭니다" />
+    </div>
+    <div class="section">
+        <img src="images/04-12.jpg" alt="" />
+    </div>
+    <div class="section">
+        <img src="images/04-13.jpg" alt="" />
+    </div>
+</div>
+
+<script>
+    (function () {
+        function toggleHotspot() {
+            document.body.classList.toggle('show-hotspot', location.hash === '#hotspot');
+        }
+
+        window.addEventListener('hashchange', toggleHotspot);
+        toggleHotspot();
+    })();
+</script>
+</body>
+</html>

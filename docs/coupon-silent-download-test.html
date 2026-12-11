@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>쿠폰 자동 다운로드 테스트</title>
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1f2a37;--sub:#5b6573;--line:#e3e7ea;--soft:#f5f8f7;--g:#00a76b;--r:#d64545}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1513;--ink:#e8ecea;--sub:#9aa5a0;--line:#26302c;--soft:#161e1b;--r:#ff7b7b}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+h1{font-size:24px;line-height:1.25;letter-spacing:-.02em;margin:8px 0 6px;font-weight:800}
+.sub{color:var(--sub);font-size:14px;margin:0 0 18px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}
+dt{color:var(--sub)}
+dd{margin:0;overflow-wrap:anywhere}
+.ok{color:var(--g)}
+.ng{color:var(--r)}
+.btn{display:block;width:100%;min-height:52px;margin-top:10px;border:0;border-radius:14px;background:var(--g);color:#fff;font:700 16px -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.btn.alt{background:transparent;color:var(--g);border:1.5px solid var(--g)}
+.btn:active{opacity:.8}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.expect{display:block;font-size:13px;color:var(--sub);margin-top:4px}
+#log{background:var(--soft);border-radius:10px;padding:10px 12px;font:12px/1.55 ui-monospace,Menlo,monospace;max-height:340px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+#log:empty::before{content:"아직 기록이 없습니다";color:var(--sub)}
+.tip{font-size:13px;color:var(--sub);margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>쿠폰 자동 다운로드 테스트</h1>
+  <p class="sub">개발 서버용 테스트 페이지입니다. 앱 웹뷰로 들어오면 <b>AUTODOWNLOAD</b> 쿠폰을 자동으로 요청합니다.</p>
+
+  <section class="card">
+    <h2>앱 연결 상태</h2>
+    <dl>
+      <dt>연동 통로</dt><dd id="channel">-</dd>
+      <dt>플랫폼</dt><dd id="platform">-</dd>
+      <dt>앱 버전</dt><dd id="appVersion">-</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>기록</h2>
+    <div id="log" aria-live="polite"></div>
+    <p class="tip">→ 는 앱에 보낸 요청, ← 는 앱의 회신입니다. 10초 안에 회신이 없으면 '회신 없음'으로 표시합니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>추가 시험</h2>
+    <button class="btn" type="button" id="again">AUTODOWNLOAD 다시 요청
+      <span class="expect" style="color:#fff;opacity:.85">기대: 앱을 끄지 않았다면 ALREADY_DOWNLOADED</span></button>
+    <button class="btn alt" type="button" id="expired">기간 끝난 쿠폰 TTEST 요청
+      <span class="expect">기대: 서버 오류 코드 회신, 알럿 없음</span></button>
+    <button class="btn alt" type="button" id="empty">쿠폰코드 없이 요청
+      <span class="expect">기대: INVALID_PAYLOAD</span></button>
+    <button class="btn alt" type="button" id="twice">TTEST 연속 2번 요청
+      <span class="expect">기대: 첫 요청에만 회신, 두 번째는 회신 없음</span></button>
+    <button class="btn alt" type="button" id="legacy">기존 방식으로 AUTODOWNLOAD 받기
+      <span class="expect">기대: 앱 로딩과 알럿이 뜸 (downloadCoupon)</span></button>
+    <button class="btn alt" type="button" id="reload">페이지 새로고침
+      <span class="expect">다시 들어온 것처럼 자동 요청을 한 번 더 보냅니다</span></button>
+  </section>
+</main>
+<script>
+(function () {
+  var AUTO_CODE = 'AUTODOWNLOAD';
+  var EXPIRED_CODE = 'TTEST';
+  var NO_REPLY_MS = 10000;
+  var pending = {};
+  var seq = 0;
+
+  function log(text, cls) {
+    var el = document.getElementById('log');
+    var line = document.createElement('div');
+    if (cls) line.className = cls;
+    line.textContent = '[' + new Date().toTimeString().slice(0, 8) + '] ' + text;
+    el.appendChild(line);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function channel() {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.estherpack) return 'ios';
+    if (window.estherpack && typeof window.estherpack.postMessage === 'function') return 'android';
+    return null;
+  }
+
+  function detect() {
+    var c = channel();
+    var info = window.estherpackInfo || {};
+    var el = document.getElementById('channel');
+    el.textContent = c ? '있음 (' + c + ')' : '없음';
+    el.className = c ? 'ok' : 'ng';
+    document.getElementById('platform').textContent = info.platform || '-';
+    document.getElementById('appVersion').textContent = info.appVersion || '-';
+    return c;
+  }
+
+  function send(action, payload) {
+    var c = detect();
+    if (!c) {
+      log('연동 통로 없음: 앱 웹뷰가 아니거나 구버전 앱입니다. 요청하지 않았습니다.', 'ng');
+      return null;
+    }
+    var requestId = 'req-' + Date.now() + '-' + (++seq);
+    var msg = { action: action, requestId: requestId, payload: payload };
+    pending[requestId] = action;
+    log('→ ' + JSON.stringify(msg));
+    if (c === 'ios') window.webkit.messageHandlers.estherpack.postMessage(msg);
+    else window.estherpack.postMessage(JSON.stringify(msg));
+    setTimeout(function () {
+      if (pending[requestId]) log('… ' + requestId + ' 회신 없음 (' + NO_REPLY_MS / 1000 + '초)', 'ng');
+    }, NO_REPLY_MS);
+    return requestId;
+  }
+
+  window.estherpackCallback = function (result) {
+    var id = result && result.requestId;
+    var action = pending[id] || '?';
+    delete pending[id];
+    log('← ' + action + ' ' + JSON.stringify(result), result && result.success ? 'ok' : 'ng');
+  };
+
+  function silent(code) { return send('silentDownloadCoupon', { couponCode: code }); }
+
+  document.getElementById('again').onclick = function () { silent(AUTO_CODE); };
+  document.getElementById('expired').onclick = function () { silent(EXPIRED_CODE); };
+  document.getElementById('empty').onclick = function () { silent(''); };
+  document.getElementById('twice').onclick = function () { silent(EXPIRED_CODE); silent(EXPIRED_CODE); };
+  document.getElementById('legacy').onclick = function () { send('downloadCoupon', { couponCode: AUTO_CODE }); };
+  document.getElementById('reload').onclick = function () { location.reload(); };
+
+  // 랜딩 시 자동 요청 (웹 작업 W-1)
+  function start() {
+    log('페이지 열림: ' + location.href.split(/[?#]/)[0]);
+    silent(AUTO_CODE);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+</body>
+</html>

@@ -54,11 +54,11 @@ dd{margin:0;overflow-wrap:anywhere}
     <h2>추가 시험</h2>
     <button class="btn" type="button" id="again">AUTODOWNLOAD 다시 요청
       <span class="expect" style="color:#fff;opacity:.85">기대: 앱을 끄지 않았다면 ALREADY_DOWNLOADED</span></button>
-    <button class="btn alt" type="button" id="expired">기간 끝난 쿠폰 TTEST 요청
+    <button class="btn alt" type="button" id="expired">기간 끝난 쿠폰 SLEEP5PACK 요청
       <span class="expect">기대: 서버 오류 코드 회신, 알럿 없음</span></button>
     <button class="btn alt" type="button" id="empty">쿠폰코드 없이 요청
       <span class="expect">기대: INVALID_PAYLOAD</span></button>
-    <button class="btn alt" type="button" id="twice">TTEST 연속 2번 요청
+    <button class="btn alt" type="button" id="twice">SLEEP5PACK 연속 2번 요청
       <span class="expect">기대: 첫 요청에만 회신, 두 번째는 회신 없음</span></button>
     <button class="btn alt" type="button" id="legacy">기존 방식으로 AUTODOWNLOAD 받기
       <span class="expect">기대: 앱 로딩과 알럿이 뜸 (downloadCoupon)</span></button>
@@ -69,7 +69,7 @@ dd{margin:0;overflow-wrap:anywhere}
 <script>
 (function () {
   var AUTO_CODE = 'AUTODOWNLOAD';
-  var EXPIRED_CODE = 'TTEST';
+  var EXPIRED_CODE = 'SLEEP5PACK';
   var NO_REPLY_MS = 10000;
   var pending = {};
   var seq = 0;

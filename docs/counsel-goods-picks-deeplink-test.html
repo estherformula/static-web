@@ -22,59 +22,63 @@ h2{font-size:18px;margin:0 0 4px}
 .url{margin-top:12px;background:var(--soft);border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 .cp{margin-top:10px;width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:16px -apple-system,system-ui,sans-serif}
 .go:focus-visible,.cp:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.ids{font-size:14px;color:var(--sub);margin:0 0 18px}
-.ids b{color:var(--ink)}
+.desc b{color:var(--ink)}
 .tip{font-size:14px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
 </style>
 </head>
 <body>
 <main>
   <h1>상담 추천 상품 딥링크 테스트</h1>
-  <p class="sub">개발 서버용 테스트 페이지입니다. 앱이 설치된 휴대폰에서 여세요.</p>
-  <p class="ids">상품 ID <b>4, 5, 9, 2, 17</b></p>
+  <p class="sub">개발 서버용 테스트 페이지입니다. 버튼을 누르면 이 화면 위에 상담 추천 시트가 뜹니다.</p>
 
   <section class="card">
-    <h2>OneLink</h2>
-    <p class="desc">https 링크입니다. 앱스플라이어를 거쳐 앱을 엽니다.</p>
-    <a class="go" id="go1" href="#">OneLink로 열기</a>
-    <div class="url" id="u1"></div>
-    <button class="cp" type="button" data-t="u1">링크 복사</button>
+    <h2>1. 정상 — 상품 5개</h2>
+    <p class="desc">상품 ID <b>4, 5, 9, 2, 17</b>. 5개가 모두 선택된 시트가 뜨고, 목록은 400pt 높이에서 스크롤됩니다.</p>
+    <a class="go" id="go1" href="#">시트 열기</a>
+    <div class="url" id="d1"></div>
+    <button class="cp" type="button" data-t="w1">채팅용 웹 주소 복사</button>
+    <div class="url" id="w1" hidden></div>
   </section>
 
   <section class="card">
-    <h2>앱 딥링크</h2>
-    <p class="desc">estherpack:// 스킴으로 앱을 바로 엽니다.</p>
-    <a class="go alt" id="go2" href="#">앱 딥링크로 열기</a>
-    <div class="url" id="u2"></div>
-    <button class="cp" type="button" data-t="u2">링크 복사</button>
+    <h2>2. 없는 상품 — 안내 시트</h2>
+    <p class="desc">존재하지 않는 상품 ID <b>99999901, 99999902</b>. "추천 상품 0종" 안내 시트가 뜹니다.</p>
+    <a class="go alt" id="go2" href="#">시트 열기</a>
+    <div class="url" id="d2"></div>
+    <button class="cp" type="button" data-t="w2">채팅용 웹 주소 복사</button>
+    <div class="url" id="w2" hidden></div>
   </section>
 
-  <p class="tip">채팅 안에서 시험하려면 '링크 복사'로 복사해 상담 채팅에 보낸 뒤, 채팅에서 링크를 누르세요.</p>
+  <p class="tip">채팅 안에서 시험하려면 '채팅용 웹 주소 복사'로 복사해 상담 채팅에 보낸 뒤, 채팅에서 링크를 누르세요.</p>
 </main>
 <script>
 {
-  const ids = [4, 5, 9, 2, 17];
-  const deep = 'estherpack://store/picks?goodsIds=' + ids.join(',');
-  const enc = encodeURIComponent(deep);
-  const one = 'https://estherformula.onelink.me/mrJN?pid=kakao_channel_talk&c=poc_goods_picks&af_dp=' + enc + '&deep_link_value=' + enc;
-  const set = (a, u, url) => {
-    document.getElementById(a).href = url;
-    document.getElementById(u).textContent = url;
-  };
-  set('go1', 'u1', one);
-  set('go2', 'u2', deep);
+  const cases = [
+    { go: 'go1', d: 'd1', w: 'w1', ids: [4, 5, 9, 2, 17] },
+    { go: 'go2', d: 'd2', w: 'w2', ids: [99999901, 99999902] },
+  ];
+  for (const c of cases) {
+    const q = 'common/picks?goodsIds=' + c.ids.join(',');
+    const deep = 'estherpack://' + q;
+    document.getElementById(c.go).href = deep;
+    document.getElementById(c.d).textContent = deep;
+    document.getElementById(c.w).textContent = 'https://estherpack.co.kr/' + q;
+  }
   for (const b of document.querySelectorAll('.cp')) {
     b.addEventListener('click', async () => {
       const t = document.getElementById(b.dataset.t).textContent;
+      const label = b.textContent;
       let ok = false;
       try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+        const el = document.getElementById(b.dataset.t);
+        el.hidden = false;
         const r = document.createRange();
-        r.selectNodeContents(document.getElementById(b.dataset.t));
+        r.selectNodeContents(el);
         const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
         try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
       }
-      b.textContent = ok ? '복사됨' : '링크를 길게 눌러 복사하세요';
-      setTimeout(() => { b.textContent = '링크 복사'; }, 1800);
+      b.textContent = ok ? '복사됨' : '아래 주소를 길게 눌러 복사하세요';
+      setTimeout(() => { b.textContent = label; }, 1800);
     });
   }
 }
